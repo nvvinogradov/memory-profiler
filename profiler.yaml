@@ -1,0 +1,23 @@
+# ProfilerConfig: анализ памяти (отдельный файл, не объединять с app.yaml)
+input_file: "./testdata/test_data_ok.log"   # обязателен для CLI (указать --input-file или здесь)
+source_root: "../p133" # опционально: каталог исходников проекта для FI/L -> файл/функция
+map_file: "./testdata/test.map" # опционально: путь к .map; если найдена heap-секция, left/right будут переопределены
+heap_symbols: # опционально: расширяемый список секций/паттернов для поиска heap в map
+  - heap_main
+parser_format: "mem"
+parse_tasks: true # обрабатывать строки вида [TASK] name;status;freeStackBytes;loadPercent
+output:
+  - console
+output_file: profiler_result.json
+error_checks:
+  - invalid_lines
+  - free_null
+  - free_oob
+  - free_size_unknown
+  - double_free
+  - free_no_alloc
+  - malloc_null
+  - double_malloc
+params:
+  left: 0x0000000000000000
+  right: 0xFFFFFFFFFFFFFFFF

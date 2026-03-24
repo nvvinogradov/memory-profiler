@@ -1,0 +1,43 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Backend Memory Profiler",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cmd/memory_profiler",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "server",
+        "--app-config",
+        "app.yaml",
+        "--addr",
+        ":8888"
+      ],
+      "showLog": true
+    },
+    {
+      "name": "Debug Frontend Memory Profiler (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:8888",
+      "webRoot": "${workspaceFolder}/internal/web/static",
+      "sourceMaps": false,
+      "skipFiles": [
+        "<node_internals>/**"
+      ],
+      "preLaunchTask": "wait-for-server"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Debug Backend + Frontend Memory Profiler",
+      "configurations": [
+        "Debug Backend Memory Profiler",
+        "Debug Frontend Memory Profiler (Chrome)"
+      ],
+      "stopAll": true
+    }
+  ]
+}

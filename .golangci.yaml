@@ -1,0 +1,36 @@
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+
+output:
+  formats:
+    colored-line-number: {}
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+linters:
+  disable-all: true
+  enable:
+    - govet
+    - errcheck
+    - staticcheck
+    - ineffassign
+    - unused
+    - revive
+    - misspell
+
+linters-settings:
+  revive:
+    rules:
+      - name: var-naming
+      - name: blank-imports
+      - name: error-strings
+      - name: error-naming
+      - name: if-return
+      - name: indent-error-flow
+      - name: range
+      - name: receiver-naming

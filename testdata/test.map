@@ -1,0 +1,6 @@
+Archive member included to satisfy reference by file (symbol)
+
+
+ *(.heap_main)
+ .heap_main     0x2007d378     0x5a00 VisualGDB/Debug/_2_/Hal/Board/P011/h_Hard.o
+                0x2007d378                ucHeap

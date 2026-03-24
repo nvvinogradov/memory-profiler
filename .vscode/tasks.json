@@ -1,0 +1,81 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "go",
+      "args": [
+        "build",
+        "-o",
+        "memory_profiler.exe",
+        "./cmd/memory_profiler"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$go"
+      ]
+    },
+    {
+      "label": "run-cli",
+      "type": "shell",
+      "command": "go",
+      "args": [
+        "run",
+        "./cmd/memory_profiler",
+        "cli",
+        "--input-file",
+        "../memory_log.log.txt"
+      ],
+      "group": "test",
+      "problemMatcher": [
+        "$go"
+      ]
+    },
+    {
+      "label": "run-server",
+      "type": "shell",
+      "command": "go",
+      "args": [
+        "run",
+        "./cmd/memory_profiler",
+        "server",
+        "--app-config",
+        "app.yaml",
+        "--addr",
+        ":8888"
+      ],
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": [
+          {
+            "regexp": ".",
+            "file": 1,
+            "location": 1,
+            "message": 1
+          }
+        ],
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "memory profiler web server on"
+        }
+      }
+    },
+    {
+      "label": "wait-for-server",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/.vscode/wait-for-server.ps1"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

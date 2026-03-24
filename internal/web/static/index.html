@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Memory Profiler GUI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="app-title-wrap"><span id="appTitle" class="app-title" tabindex="0">Memory Profiler</span><span id="appTitleTooltip" class="app-title-tooltip" role="tooltip" hidden></span></span>
+      <span class="divider">|</span>
+
+      <input id="analyzePath" type="text" placeholder="Путь к логу или profiler.yaml" />
+      <button id="browseBtn" type="button">Выбрать файл</button>
+      <input id="analyzeFile" type="file" hidden />
+      <button id="analyzeBtn">Анализировать</button>
+
+      <span class="divider">|</span>
+
+      <button id="tabFragmentation" class="mode-tab mode-tab-active" type="button">Фрагментация</button>
+      <button id="tabStack" class="mode-tab" type="button">Задачи</button>
+      <button id="tabLogErrors" class="mode-tab" type="button">Ошибки</button>
+
+      <span class="divider">|</span>
+
+      <div class="canvas-tools">
+        <button id="sharedXAxisToggle" type="button">Время</button>
+        <label for="stepRange">Шаг:</label>
+        <input id="stepRange" type="range" min="0" max="0" value="0" />
+        <span id="stepValue">0/0</span>
+        <button id="playBtn" type="button">Play</button>
+        <label for="playPeriod">Период, c:</label>
+        <input id="playPeriod" type="number" min="0.05" step="0.05" value="0.5" />
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="fileStatsPanel" class="panel stats-panel">
+      <div id="fileStats" class="file-stats"></div>
+    </section>
+
+    <section id="taskStatsPanel" class="panel stats-panel hidden-panel">
+      <div id="taskStats" class="file-stats"></div>
+    </section>
+
+    <section id="logErrorsStatsPanel" class="panel stats-panel hidden-panel">
+      <div id="stats" class="file-stats"></div>
+    </section>
+
+    <section id="fragmentationPanel" class="panel fragmentation-panel">
+      <div class="fragmentation-head">
+        <div class="mode-tabs inner-tabs">
+          <button class="mode-tab mode-tab-active" type="button">Фрагментация</button>
+        </div>
+        <div id="rangeLabel" class="range-label">Диапазон: -</div>
+      </div>
+
+      <!-- width/height убраны — теперь размер управляется CSS + HiDPI в JS -->
+      <canvas id="fragmentationCanvas"></canvas>
+
+      <div id="hoverInfo" class="hover-info">&#1053;&#1077;&#1090; &#1076;&#1072;&#1085;&#1085;&#1099;&#1093; &#1076;&#1083;&#1103; &#1086;&#1090;&#1086;&#1073;&#1088;&#1072;&#1078;&#1077;&#1085;&#1080;&#1103;.</div>
+    </section>
+
+    <section id="stackPanel" class="panel fragmentation-panel hidden-panel">
+      <div class="mode-tabs inner-tabs">
+        <button id="taskGraphTabStack" class="mode-tab mode-tab-active" type="button">Стек</button>
+        <button id="taskGraphTabLoad" class="mode-tab" type="button">Загрузка</button>
+      </div>
+
+      <div class="canvas-tools">
+        <div id="taskFilterButtons" class="task-filter-buttons"></div>
+      </div>
+
+      <canvas id="stackCanvas"></canvas>
+
+      <div id="stackHoverInfo" class="hover-info">Выберите задачу, чтобы посмотреть графики стека и загрузки.</div>
+
+    </section>
+
+    <section id="logPanel" class="panel log-panel">
+      <div class="log-topbar">
+        <div class="mode-tabs inner-tabs">
+          <button class="mode-tab mode-tab-active" type="button">Log</button>
+        </div>
+        <div class="log-tools">
+          <input id="logFilter" type="text"
+                 aria-label="Фильтрация лога"
+                 placeholder="Введите текст для фильтрации строк..." />
+        </div>
+      </div>
+
+      <div id="logViewer" class="log-viewer"></div>
+    </section>
+  </main>
+
+  <script src="utils.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+

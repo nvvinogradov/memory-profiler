@@ -1,0 +1,120 @@
+stages:
+  - verify
+  - build
+  - release
+
+variables:
+  GOMODCACHE: "$CI_PROJECT_DIR/.cache/go-mod"
+  GOCACHE: "$CI_PROJECT_DIR/.cache/go-build"
+  GOLANGCI_LINT_CACHE: "$CI_PROJECT_DIR/.cache/golangci-lint"
+  GOPATH: "$CI_PROJECT_DIR/.cache/gopath"
+  GOTMPDIR: "$CI_PROJECT_DIR/.cache/go-tmp"
+  GOTOOLCHAIN: "local"
+
+.default_go_cache: &default_go_cache
+  key:
+    files:
+      - go.sum
+  paths:
+    - .cache/go-mod/
+    - .cache/go-build/
+    - .cache/golangci-lint/
+    - .cache/gopath/
+  policy: pull-push
+
+.default_go_before_script: &default_go_before_script
+  - mkdir -p "$GOMODCACHE" "$GOCACHE" "$GOLANGCI_LINT_CACHE" "$GOPATH" "$GOTMPDIR"
+
+fmt_check:
+  stage: verify
+  image: golang:1.25
+  cache: *default_go_cache
+  before_script: *default_go_before_script
+  script:
+    - files=$(git ls-files '*.go' | xargs gofmt -l)
+    - test -z "$files" || (echo "$files" && exit 1)
+
+test:
+  stage: verify
+  image: golang:1.25
+  cache: *default_go_cache
+  before_script: *default_go_before_script
+  script:
+    - go test ./...
+
+lint:
+  stage: verify
+  image: golangci/golangci-lint:v2.10.1
+  cache: *default_go_cache
+  before_script: *default_go_before_script
+  script:
+    - golangci-lint run ./...
+
+govulncheck:
+  stage: verify
+  image: golang:1.25
+  cache: *default_go_cache
+  before_script: *default_go_before_script
+  script:
+    - go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+    - '"$GOPATH/bin/govulncheck" ./...'
+
+build_windows:
+  stage: build
+  image: golang:1.25
+  cache: *default_go_cache
+  before_script: *default_go_before_script
+  script:
+    - go run ./scripts/package_windows_release.go
+  artifacts:
+    expire_in: 7 days
+    paths:
+      - dist/memory_profiler-windows-amd64.zip
+      - dist/memory_profiler-windows-amd64.zip.sha256
+
+release_windows:
+  stage: release
+  image: curlimages/curl:8.12.1
+  needs:
+    - job: build_windows
+      artifacts: false
+  rules:
+    - if: '$CI_COMMIT_TAG'
+    - when: never
+  script:
+    - export RELEASE_API="$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
+    - export ZIP_URL="$CI_PROJECT_URL/-/jobs/artifacts/$CI_COMMIT_TAG/raw/dist/memory_profiler-windows-amd64.zip?job=build_windows"
+    - export SHA_URL="$CI_PROJECT_URL/-/jobs/artifacts/$CI_COMMIT_TAG/raw/dist/memory_profiler-windows-amd64.zip.sha256?job=build_windows"
+    - |
+      cat > release.json <<EOF
+      {
+        "name": "Release $CI_COMMIT_TAG",
+        "tag_name": "$CI_COMMIT_TAG",
+        "description": "Windows release artifact for memory_profiler $CI_COMMIT_TAG",
+        "assets": {
+          "links": [
+            {
+              "name": "memory_profiler-windows-amd64.zip",
+              "url": "$ZIP_URL"
+            },
+            {
+              "name": "memory_profiler-windows-amd64.zip.sha256",
+              "url": "$SHA_URL"
+            }
+          ]
+        }
+      }
+      EOF
+    - |
+      curl --fail --silent --show-error \
+        --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        --header "Content-Type: application/json" \
+        --data @release.json \
+        --request POST \
+        "$RELEASE_API" \
+      || curl --fail --silent --show-error \
+        --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        --header "Content-Type: application/json" \
+        --data @release.json \
+        --request PUT \
+        "$RELEASE_API/$CI_COMMIT_TAG"

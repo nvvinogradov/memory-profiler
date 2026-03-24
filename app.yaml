@@ -1,0 +1,12 @@
+# AppConfig: сервер и логирование (отдельный файл, не объединять с profiler.yaml)
+server:
+  addr: ":8888"
+
+log:
+  level: info
+  outputs:
+    - file
+  # file_path по умолчанию зависит от ОС (см. config.DefaultLogPath)
+  file_path: ""  # пусто = авто-путь для Linux/macOS/Windows
+  max_size_mb: 10
+  max_backups: 5

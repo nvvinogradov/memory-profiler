@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# shellcheck source=.githooks/_common.sh
+. "$SCRIPT_DIR/_common.sh"
+
+require_command git
+require_command sh
+require_command go
+require_command golangci-lint
+require_command govulncheck
+
+ROOT=$(repo_root)
+cd "$ROOT"
+
+sh ./scripts/dev-check.sh
